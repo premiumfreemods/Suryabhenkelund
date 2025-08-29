@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SURYA RANDI LZR PANEL</title>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+    
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 15s infinite linear;
+    }
+    
+    @keyframes float {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) translateX(100vw) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 550px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 24px;
+      padding: 35px 30px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    }
+    
+    .container::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+      transform: rotate(30deg);
+      z-index: -1;
+      animation: shine 8s infinite linear;
+    }
+    
+    @keyframes shine {
+      0% {
+        transform: rotate(30deg) translateX(-100%);
+      }
+      100% {
+        transform: rotate(30deg) translateX(100%);
+      }
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 35px;
+      position: relative;
+    }
+    
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background: linear-gradient(to right, #ff7e5f, #feb47b);
+      border-radius: 3px;
+    }
+    
+    .header h1 {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+      background: linear-gradient(to right, #ff7e5f, #feb47b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 15px rgba(255, 126, 95, 0.5);
+      letter-spacing: 0.5px;
+    }
+    
+    .header p {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.1rem;
+      font-weight: 300;
+    }
+    
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-bottom: 30px;
+    }
+    
+    .btn {
+      padding: 20px 25px;
+      border-radius: 16px;
+      border: none;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 7px 20px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+      clip-path: circle(0% at 50% 50%);
+      transition: clip-path 0.5s ease;
+      z-index: -1;
+    }
+    
+    .btn:hover::before {
+      clip-path: circle(100% at 50% 50%);
+    }
+    
+    .btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.35);
+    }
+    
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn-add {
+      background: linear-gradient(135deg, #00b09b, #96c93d);
+      color: white;
+    }
+    
+    .btn-remove {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+      color: white;
+    }
+    
+    .status-container {
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      margin-bottom: 25px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    
+    .status i {
+      font-size: 1.4rem;
+      color: #4fc3f7;
+    }
+    
+    .status p {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    
+    #status-text {
+      font-weight: 600;
+      color: #fff;
+      transition: color 0.3s ease;
+    }
+    
+    .firebase-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .firebase-logo {
+      font-size: 2.2rem;
+      color: #FFCA28;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .firebase-logo span {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    
+    #device-count {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    #device-count i {
+      color: #4CAF50;
+    }
+    
+    .pulse {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4CAF50;
+      margin-right: 5px;
+      box-shadow: 0 0 0 rgba(76, 175, 80, 0.4);
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+      }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      .container {
+        padding: 25px 20px;
+        border-radius: 20px;
+      }
+      
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .btn {
+        padding: 18px 20px;
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+  
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-database"></i> SURYA RANDI LZR PANEL</h1>
+      <p>Manage LZR maps in Firebase Realtime Database</p>
+    </div>
+    
+    <div class="controls">
+      <button class="btn btn-add" onclick="addLZR()">
+        <i class="fas fa-plus-circle"></i> ON LZR (Add Maps)
+      </button>
+      
+      <button class="btn btn-remove" onclick="removeLZR()">
+        <i class="fas fa-minus-circle"></i> DEPOSIT LZR ACTIVE (Remove All Maps)
+      </button>
+    </div>
+    
+    <div class="status-container">
+      <div class="status">
+        <i class="fas fa-info-circle"></i>
+        <p>Status: <span id="status-text">Ready</span></p>
+      </div>
+    </div>
+    
+    <div class="firebase-section">
+      <div class="firebase-logo">
+        <i class="fab fa-google"></i>
+        <span>Firebase</span>
+      </div>
+      <div id="device-count">
+        <i class="fas fa-laptop"></i>
+        <span class="pulse"></span>
+        Devices Online: <span id="device-count-value">0</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Create background particles
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 30;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        const size = Math.random() * 20 + 5;
+        const posX = Math.random() * 100;
+        const posY = Math.random() * 100;
+        const delay = Math.random() * 15;
+        const duration = Math.random() * 10 + 15;
+        
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${posX}vw`;
+        particle.style.top = `${posY}vh`;
+        particle.style.animationDelay = `${delay}s`;
+        particle.style.animationDuration = `${duration}s`;
+        
+        particlesContainer.appendChild(particle);
+      }
+    }
+    
+    // Firebase config
+    const firebaseConfig = {
+      databaseURL: "https://last-a-seen-default-rtdb.firebaseio.com"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Unique ID for device
+    const deviceId = "dev_" + Math.random().toString(36).substr(2, 9);
+
+    // Mark this device online
+    const deviceRef = db.ref("onlineDevices/" + deviceId);
+    deviceRef.set(true);
+    deviceRef.onDisconnect().remove();
+
+    // Listen for online device count
+    db.ref("onlineDevices").on("value", snap => {
+      const count = snap.numChildren();
+      document.getElementById("device-count-value").textContent = count;
+    });
+
+    function updateStatus(text, isError = false) {
+      const statusElement = document.getElementById('status-text');
+      statusElement.textContent = text;
+      
+      if (isError) {
+        statusElement.style.color = '#ff5252';
+      } else {
+        statusElement.style.color = '#fff';
+      }
+    }
+
+    function addLZR() {
+      updateStatus('Adding LZR maps...');
+      db.ref("lzr").set({ lzrxa: { lzrxa: "" }})
+      .then(() => {
+        updateStatus('LZR maps added successfully');
+        showNotification("✅ LZR maps added successfully!", "success");
+      }).catch(err => {
+        updateStatus('Error: ' + err.message, true);
+        showNotification("❌ " + err.message, "error");
+      });
+    }
+
+    function removeLZR() {
+      updateStatus('Removing LZR maps...');
+      db.ref("lzr").remove()
+      .then(() => {
+        updateStatus('All LZR maps removed');
+        showNotification("🗑️ All LZR maps removed successfully!", "success");
+      }).catch(err => {
+        updateStatus('Error: ' + err.message, true);
+        showNotification("❌ " + err.message, "error");
+      });
+    }
+    
+    function showNotification(message, type) {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.textContent = message;
+      notification.style.position = 'fixed';
+      notification.style.bottom = '20px';
+      notification.style.right = '20px';
+      notification.style.padding = '15px 25px';
+      notification.style.borderRadius = '8px';
+      notification.style.color = 'white';
+      notification.style.fontWeight = '600';
+      notification.style.zIndex = '1000';
+      notification.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.2)';
+      notification.style.transform = 'translateX(100px)';
+      notification.style.opacity = '0';
+      notification.style.transition = 'all 0.3s ease';
+      
+      if (type === 'success') {
+        notification.style.background = 'linear-gradient(135deg, #00b09b, #96c93d)';
+      } else {
+        notification.style.background = 'linear-gradient(135deg, #ff416c, #ff4b2b)';
+      }
+      
+      document.body.appendChild(notification);
+      
+      // Animate in
+      setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+        notification.style.opacity = '1';
+      }, 10);
+      
+      // Animate out after 3 seconds
+      setTimeout(() => {
+        notification.style.transform = 'translateX(100px)';
+        notification.style.opacity = '0';
+        
+        // Remove from DOM after animation completes
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+    
+    // Initialize the UI
+    window.onload = function() {
+      createParticles();
+    };
+  </script>
+</body>
+</html>
