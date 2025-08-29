@@ -316,7 +316,7 @@
       </button>
       
       <button class="btn btn-remove" onclick="removeLZR()">
-        <i class="fas fa-minus-circle"></i> DEPOSIT LZR ACTIVE (Remove All Maps)
+        <i class="fas fa-minus-circle"></i> DEPOSIT LZR ACTIVE (Remove lzrxa Maps)
       </button>
     </div>
     
@@ -414,11 +414,12 @@
     }
 
     function removeLZR() {
-      updateStatus('Removing LZR maps...');
-      db.ref("lzr").remove()
+      updateStatus('Removing lzrxa maps...');
+      // Only remove the lzrxa maps, not all maps
+      db.ref("lzr/lzrxa").remove()
       .then(() => {
-        updateStatus('All LZR maps removed');
-        showNotification("🗑️ All LZR maps removed successfully!", "success");
+        updateStatus('lzrxa maps removed');
+        showNotification("🗑️ lzrxa maps removed successfully!", "success");
       }).catch(err => {
         updateStatus('Error: ' + err.message, true);
         showNotification("❌ " + err.message, "error");
